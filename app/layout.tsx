@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CodeVault",
-  description: "Simple code snippet management.",
+  title: "CodeVault — Save your code snippets",
+  description: "A minimal, local-first workspace to save your code snippets with zero friction. Built for speed and focus.",
 };
 
 export default function RootLayout({
