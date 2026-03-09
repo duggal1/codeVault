@@ -34,6 +34,7 @@ export const LIGHT_THEME: Record<string, any> = {
 };
 
 export const LANG_PATTERNS: [string, RegExp][] = [
+  ["markdown",   /^#\s+.+$|^##\s+.+$|^\*\*.+\*\*$|^\[.+\]\(.+\)$|^>\s+.+$/m],
   ["tsx",        /import\s+.*from\s+['"]react['"]|React\.|<[A-Z]\w+[\s/>]|useState|useEffect/],
   ["typescript", /:\s*(string|number|boolean|void|any|Record|Array|Promise|null)\b|interface\s+\w+\s*{|type\s+\w+\s*=/],
   ["python",     /^\s*def\s+\w+\s*\(|^\s*class\s+\w+.*:|from\s+\w+\s+import/m],
@@ -46,6 +47,7 @@ export const LANG_PATTERNS: [string, RegExp][] = [
 ];
 
 export const LANG_COLORS: Record<string, string> = {
+  markdown:   "bg-pink-50    text-pink-600    border-pink-100",
   tsx:        "bg-sky-50     text-sky-600     border-sky-100",
   typescript: "bg-blue-50    text-blue-600    border-blue-100",
   javascript: "bg-yellow-50  text-yellow-700  border-yellow-100",

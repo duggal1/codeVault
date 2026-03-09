@@ -5,8 +5,9 @@ import { LANG_COLORS } from "@/lib/constants";
 import { Snippet } from "@/types/snippet";
 import { CopyBtn } from "./copy-btn";
 import { HighlightedCode } from "./highlighted-code";
-import { 
-  PencilEdit01Icon as Pencil, 
+import { MarkdownRenderer } from "./markdown-renderer";
+import {
+  PencilEdit01Icon as Pencil,
   Delete02Icon as Trash2,
   HashtagIcon as Hash,
   Clock01Icon as Clock
@@ -20,6 +21,8 @@ interface ViewerProps {
 }
 
 export function Viewer({ active, onEdit, onDelete }: ViewerProps) {
+  const isMarkdown = active.language === "markdown";
+
   return (
     <>
       <header className="flex items-center justify-between px-10 py-4 border-b border-zinc-100 shrink-0">
@@ -46,12 +49,16 @@ export function Viewer({ active, onEdit, onDelete }: ViewerProps) {
 
       <div className="flex-1 overflow-auto">
         <div className="p-10">
-          <HighlightedCode
-            id={active.id}
-            code={active.code}
-            language={active.language}
-            updatedAt={active.updatedAt}
-          />
+          {isMarkdown ? (
+            <MarkdownRenderer code={active.code} />
+          ) : (
+            <HighlightedCode
+              id={active.id}
+              code={active.code}
+              language={active.language}
+              updatedAt={active.updatedAt}
+            />
+          )}
         </div>
       </div>
     </>

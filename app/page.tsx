@@ -21,6 +21,7 @@ export default function CodeVaultPage() {
     editTitle, setEditTitle,
     flash,
     saving,
+    generating,
     exitEdit, handleNew, del, startEdit
   } = useSnippets();
 
@@ -50,7 +51,7 @@ export default function CodeVaultPage() {
 
   return (
     <div className="h-screen bg-white flex font-sans antialiased overflow-hidden">
-      <Sidebar 
+      <Sidebar
         snippets={snippets}
         activeId={activeId}
         search={search}
@@ -59,6 +60,7 @@ export default function CodeVaultPage() {
         onSelect={switchSnippet}
         onDelete={del}
         flash={flash}
+        generating={generating}
       />
 
       <main className="flex-1 flex flex-col overflow-hidden bg-white">

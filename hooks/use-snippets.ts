@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Snippet } from "@/types/snippet";
 import { loadSnippets, saveSnippets, detectLanguage, uid, autoTitle } from "@/lib/utils";
+import { generateSearchName, generateEmbedding } from "@/lib/gemini";
 
 export function useSnippets() {
   const [snippets, setSnippets] = useState<Snippet[]>([]);
@@ -10,8 +11,10 @@ export function useSnippets() {
   const [editTitle, setEditTitle] = useState("");
   const [flash, setFlash] = useState(false);
   const [saving, setSaving] = useState(false);
-  
+  const [generating, setGenerating] = useState(false);
+
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const generateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const stored = loadSnippets();
@@ -20,6 +23,7 @@ export function useSnippets() {
     if (stored.length > 0) setActiveId(stored[0].id);
   }, []);
 
+  // Debounced auto-save for edits
   useEffect(() => {
     if (!isEditing || !activeId) return;
     if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
@@ -40,10 +44,51 @@ export function useSnippets() {
     return () => { if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current); };
   }, [editCode, editTitle, isEditing, activeId]);
 
+  // Debounced search name and embedding generation
+  useEffect(() => {
+    if (!isEditing || !activeId) return;
+    if (generateTimer.current) clearTimeout(generateTimer.current);
+    
+    generateTimer.current = setTimeout(() => {
+      const snippet = snippets.find(s => s.id === activeId);
+      if (!snippet || !editCode.trim()) return;
+      
+      // Skip if already generated recently
+      if (snippet.searchName && snippet.embedding && snippet.updatedAt > Date.now() - 5000) return;
+      
+      setGenerating(true);
+      
+      Promise.all([
+        generateSearchName(editCode, snippet.language),
+        generateEmbedding(editCode)
+      ]).then(([searchName, embedding]) => {
+        if (!embedding) return;
+        setSnippets(prev => {
+          const u = prev.map(s =>
+            s.id === activeId
+              ? { ...s, searchName, embedding }
+              : s
+          );
+          saveSnippets(u);
+          return u;
+        });
+        setGenerating(false);
+      }).catch(() => {
+        setGenerating(false);
+      });
+    }, 1500);
+    
+    return () => { if (generateTimer.current) clearTimeout(generateTimer.current); };
+  }, [editCode, isEditing, activeId, snippets]);
+
   const exitEdit = useCallback(() => {
     if (autoSaveTimer.current) {
       clearTimeout(autoSaveTimer.current);
       autoSaveTimer.current = null;
+    }
+    if (generateTimer.current) {
+      clearTimeout(generateTimer.current);
+      generateTimer.current = null;
     }
     if (activeId) {
       const lang = detectLanguage(editCode);
@@ -72,6 +117,27 @@ export function useSnippets() {
     setIsEditing(false);
     setFlash(true);
     setTimeout(() => setFlash(false), 2000);
+    
+    // Generate search name and embedding in background
+    setGenerating(true);
+    Promise.all([
+      generateSearchName(text, lang),
+      generateEmbedding(text)
+    ]).then(([searchName, embedding]) => {
+      if (!embedding) return;
+      setSnippets(prev => {
+        const u = prev.map(snip =>
+          snip.id === s.id
+            ? { ...snip, searchName, embedding }
+            : snip
+        );
+        saveSnippets(u);
+        return u;
+      });
+      setGenerating(false);
+    }).catch(() => {
+      setGenerating(false);
+    });
   }, []);
 
   useEffect(() => {
@@ -106,6 +172,7 @@ export function useSnippets() {
     editTitle, setEditTitle,
     flash, setFlash,
     saving, setSaving,
+    generating, setGenerating,
     exitEdit, handleNew, del, startEdit
   };
 }

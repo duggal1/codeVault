@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 import { Snippet } from "@/types/snippet";
 import { relTime } from "@/lib/utils";
 import { LANG_COLORS } from "@/lib/constants";
-import { 
-  PlusSignIcon as Plus, 
-  Search01Icon as Search, 
-  Cancel01Icon as X, 
+import {
+  PlusSignIcon as Plus,
+  Search01Icon as Search,
+  Cancel01Icon as X,
   Delete02Icon as Trash2,
   Tick01Icon as Check
 } from "hugeicons-react";
@@ -23,13 +23,14 @@ interface SidebarProps {
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
   flash: boolean;
+  generating?: boolean;
 }
 
-export function Sidebar({ 
-  snippets, activeId, search, setSearch, onNew, onSelect, onDelete, flash 
+export function Sidebar({
+  snippets, activeId, search, setSearch, onNew, onSelect, onDelete, flash, generating
 }: SidebarProps) {
   const filtered = snippets.filter(s =>
-    [s.title, s.language, s.code].some(f => f.toLowerCase().includes(search.toLowerCase()))
+    [s.title, s.searchName, s.language, s.code].some(f => f?.toLowerCase().includes(search.toLowerCase()))
   );
 
   return (
@@ -42,6 +43,7 @@ export function Sidebar({
             </div>
             <span className="text-zinc-900 text-[13px] tracking-tight">CodeVault</span>
             {flash && <span className="ml-1 flex items-center gap-1 text-[10px] text-emerald-500 tracking-tight"><Check className="w-3 h-3" />saved</span>}
+            {generating && <span className="ml-1 flex items-center gap-1 text-[10px] text-blue-500 tracking-tight">generating...</span>}
           </div>
           <button onClick={onNew} className="w-7 h-7 flex items-center justify-center rounded-2xl cursor-pointer hover:bg-zinc-50 text-zinc-300 hover:text-zinc-900 border border-zinc-100 hover:border-zinc-200 transition-all">
             <Plus className="w-3.5 h-3.5" />
@@ -67,6 +69,9 @@ export function Sidebar({
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <p className={cn("text-[12px] tracking-tight truncate mb-2 transition-colors", s.id === activeId ? "text-zinc-900" : "text-zinc-500 group-hover:text-zinc-700")}>{s.title}</p>
+                {s.searchName && s.searchName !== s.title && (
+                  <p className="text-[10px] text-zinc-400 tracking-tight truncate mb-2">{s.searchName}</p>
+                )}
                 <div className="flex items-center gap-2">
                   <Badge className={cn("px-1.5 py-0 h-4 text-[9px] tracking-tight font-normal border rounded-2xl cursor-pointer leading-none", LANG_COLORS[s.language] ?? "bg-zinc-100 text-zinc-500 border-zinc-200")}>{s.language}</Badge>
                   <span className="text-[10px] text-zinc-300 tracking-tight">{relTime(s.updatedAt)}</span>
@@ -81,7 +86,7 @@ export function Sidebar({
       </div>
 
       <div className="px-6 py-3 border-t border-zinc-50 shrink-0">
-        <p className="text-[10px] text-zinc-300 tracking-tight">⌘V anywhere · auto-saved</p>
+        <p className="text-[10px] text-zinc-300 tracking-tight">⌘V anywhere · auto-saved · AI-powered search</p>
       </div>
     </aside>
   );

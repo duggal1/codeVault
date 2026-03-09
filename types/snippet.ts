@@ -4,4 +4,6 @@ export type Snippet = {
   code: string;
   language: string;
   updatedAt: number;
+  searchName?: string;
+  embedding?: number[];
 };
